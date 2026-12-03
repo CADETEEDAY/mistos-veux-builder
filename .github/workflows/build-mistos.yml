@@ -83,7 +83,16 @@ jobs:
               if buf:
                   out.append("".join(buf))
 
-              veux_bp.write_text("".join(out))
+              text = "".join(out)
+              if '"vendor/xiaomi/sm6375-common"' not in text:
+                  text = re.sub(
+                      r'(imports:\s*\[)',
+                      r'\1\n        "vendor/xiaomi/sm6375-common",',
+                      text,
+                      count=1
+                  )
+
+              veux_bp.write_text(text)
               print(f"Módulos duplicados removidos de vendor/xiaomi/veux/Android.bp: {removed}")
           EOF
 
