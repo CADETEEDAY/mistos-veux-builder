@@ -67,6 +67,7 @@ jobs:
               common_names.update([
                   "sound_trigger.primary.holi",
                   "audio.bluetooth_qti.default",
+                  "libsoc_helper_jni",
               ])
               bad_deps = ("libaudio_log_utils", "libbluetooth_audio_session_qti")
 
