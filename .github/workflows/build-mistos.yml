@@ -47,6 +47,7 @@ jobs:
           git clone --depth=1 https://github.com/crdroidandroid/proprietary_vendor_xiaomi_sm6375-common -b 17.0 vendor/xiaomi/sm6375-common
           git clone --depth=1 https://github.com/lalsingh1985/proprietary_vendor_xiaomi_veux -b vic vendor/xiaomi/veux
           git clone --depth=1 https://github.com/LineageOS/android_hardware_xiaomi -b lineage-23.2 hardware/xiaomi
+          rm -rf external/ant-wireless
 
       - name: Adaptar device tree para lineage_veux (MistOS)
         working-directory: ${{ env.WORK_DIR }}
