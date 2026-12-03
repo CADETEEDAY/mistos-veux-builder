@@ -63,7 +63,8 @@ jobs:
           veux_bp = Path("vendor/xiaomi/veux/Android.bp")
 
           if common_bp.exists() and veux_bp.exists():
-              common_names = set(re.findall(r'name:\s*"([^"]+)"', common_bp.read_text()))
+              common_text = common_bp.read_text()
+              common_names = set(re.findall(r'name:\s*"([^"]+)"', common_text))
               common_names.update([
                   "sound_trigger.primary.holi",
                   "audio.bluetooth_qti.default",
@@ -102,6 +103,15 @@ jobs:
                       )
 
               veux_bp.write_text(text)
+
+              if '"vendor/xiaomi/veux"' not in common_text:
+                  common_text = re.sub(
+                      r'(imports:\s*\[)',
+                      r'\1\n        "vendor/xiaomi/veux",',
+                      common_text,
+                      count=1
+                  )
+                  common_bp.write_text(common_text)
 
               for mk in Path("vendor/xiaomi/veux").glob("*.mk"):
                   mk_lines = mk.read_text().splitlines(keepends=True)
