@@ -64,7 +64,7 @@ jobs:
 
           if common_bp.exists() and veux_bp.exists():
               common_names = set(re.findall(r'name:\s*"([^"]+)"', common_bp.read_text()))
-              common_names.add("sound_trigger.primary.holi")
+              common_names.update(["sound_trigger.primary.holi", "audio.bluetooth_qti.default"])
               lines = veux_bp.read_text().splitlines(keepends=True)
               out, buf, depth, removed = [], [], 0, 0
 
@@ -96,6 +96,7 @@ jobs:
               veux_bp.write_text(text)
               print(f"Módulos duplicados removidos de vendor/xiaomi/veux/Android.bp: {removed}")
           EOF
+          sed -i '/audio\.bluetooth_qti\.default/d' vendor/xiaomi/veux/*.mk
 
       - name: Adaptar device tree para lineage_veux (MistOS)
         working-directory: ${{ env.WORK_DIR }}
