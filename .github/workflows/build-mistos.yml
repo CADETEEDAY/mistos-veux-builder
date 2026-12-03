@@ -41,9 +41,9 @@ jobs:
         working-directory: ${{ env.WORK_DIR }}
         run: |
           rm -rf device/xiaomi/veux vendor/xiaomi/veux kernel/xiaomi/sm6375 hardware/xiaomi
-          git clone --depth=1 https://github.com/CADETEEDAY/android_device_xiaomi_veux -b mist device/xiaomi/veux
-          git clone --depth=1 https://github.com/CADETEEDAY/proprietary_vendor_xiaomi_veux -b mist vendor/xiaomi/veux
-          git clone --depth=1 https://github.com/CADETEEDAY/android_kernel_xiaomi_sm6375 -b mist kernel/xiaomi/sm6375
+          git clone --depth=1 https://github.com/CADETEEDAY/android_device_xiaomi_veux device/xiaomi/veux
+          git clone --depth=1 https://github.com/CADETEEDAY/proprietary_vendor_xiaomi_veux vendor/xiaomi/veux
+          git clone --depth=1 https://github.com/CADETEEDAY/android_kernel_xiaomi_sm6375 kernel/xiaomi/sm6375
           git clone --depth=1 https://github.com/LineageOS/android_hardware_xiaomi -b lineage-23.0 hardware/xiaomi
 
       - name: Limpar out (opcional)
