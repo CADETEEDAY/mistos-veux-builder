@@ -67,11 +67,12 @@ jobs:
               common_names.update([
                   "sound_trigger.primary.holi",
                   "audio.bluetooth_qti.default",
-                  "libspkrprot_vendor",
-                  "libssrec_vendor",
               ])
+              bad_deps = ("libaudio_log_utils", "libbluetooth_audio_session_qti")
+
               lines = veux_bp.read_text().splitlines(keepends=True)
-              out, buf, depth, removed = [], [], 0, 0
+              out, buf, depth = [], [], 0
+              removed_names = set()
 
               for line in lines:
                   buf.append(line)
@@ -79,8 +80,9 @@ jobs:
                   if depth <= 0:
                       block = "".join(buf)
                       m = re.search(r'name:\s*"([^"]+)"', block)
-                      if m and m.group(1) in common_names:
-                          removed += 1
+                      has_bad_dep = any(dep in block for dep in bad_deps)
+                      if m and (m.group(1) in common_names or has_bad_dep):
+                          removed_names.add(m.group(1))
                       else:
                           out.append(block)
                       buf, depth = [], 0
@@ -99,9 +101,17 @@ jobs:
                       )
 
               veux_bp.write_text(text)
-              print(f"Módulos duplicados removidos de vendor/xiaomi/veux/Android.bp: {removed}")
+
+              for mk in Path("vendor/xiaomi/veux").glob("*.mk"):
+                  mk_lines = mk.read_text().splitlines(keepends=True)
+                  filtered = [
+                      l for l in mk_lines
+                      if not any(re.search(rf'\b{re.escape(name)}\b', l) for name in removed_names)
+                  ]
+                  mk.write_text("".join(filtered))
+
+              print(f"Módulos conflitantes removidos de vendor/xiaomi/veux: {len(removed_names)}")
           EOF
-          sed -i '/audio\.bluetooth_qti\.default\|libspkrprot_vendor\|libssrec_vendor/d' vendor/xiaomi/veux/*.mk
 
       - name: Adaptar device tree para lineage_veux (MistOS)
         working-directory: ${{ env.WORK_DIR }}
