@@ -24,6 +24,9 @@ jobs:
       USE_CCACHE: 1
       CCACHE_EXEC: /usr/bin/ccache
       GIT_TERMINAL_PROMPT: 0
+      GOGC: 20
+      GOMEMLIMIT: 9GiB
+      _JAVA_OPTIONS: "-Xmx4g"
 
     steps:
       - name: Preparar diretório e ccache
@@ -61,6 +64,7 @@ jobs:
 
           if common_bp.exists() and veux_bp.exists():
               common_names = set(re.findall(r'name:\s*"([^"]+)"', common_bp.read_text()))
+              common_names.add("sound_trigger.primary.holi")
               lines = veux_bp.read_text().splitlines(keepends=True)
               out, buf, depth, removed = [], [], 0, 0
 
@@ -117,7 +121,7 @@ jobs:
         run: |
           source build/envsetup.sh
           mistify veux ${{ inputs.build_type }}
-          mist b
+          m bacon -j2
 
       - name: Publicar ZIP no GitHub Releases
         working-directory: ${{ env.WORK_DIR }}
