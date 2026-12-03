@@ -49,6 +49,40 @@ jobs:
           git clone --depth=1 https://github.com/LineageOS/android_hardware_xiaomi -b lineage-23.2 hardware/xiaomi
           rm -rf external/ant-wireless
 
+      - name: Remover módulos duplicados entre vendor veux e sm6375-common
+        working-directory: ${{ env.WORK_DIR }}
+        run: |
+          python3 - << 'EOF'
+          import re
+          from pathlib import Path
+
+          common_bp = Path("vendor/xiaomi/sm6375-common/Android.bp")
+          veux_bp = Path("vendor/xiaomi/veux/Android.bp")
+
+          if common_bp.exists() and veux_bp.exists():
+              common_names = set(re.findall(r'name:\s*"([^"]+)"', common_bp.read_text()))
+              lines = veux_bp.read_text().splitlines(keepends=True)
+              out, buf, depth, removed = [], [], 0, 0
+
+              for line in lines:
+                  buf.append(line)
+                  depth += line.count("{") - line.count("}")
+                  if depth <= 0:
+                      block = "".join(buf)
+                      m = re.search(r'name:\s*"([^"]+)"', block)
+                      if m and m.group(1) in common_names:
+                          removed += 1
+                      else:
+                          out.append(block)
+                      buf, depth = [], 0
+
+              if buf:
+                  out.append("".join(buf))
+
+              veux_bp.write_text("".join(out))
+              print(f"Módulos duplicados removidos de vendor/xiaomi/veux/Android.bp: {removed}")
+          EOF
+
       - name: Adaptar device tree para lineage_veux (MistOS)
         working-directory: ${{ env.WORK_DIR }}
         run: |
