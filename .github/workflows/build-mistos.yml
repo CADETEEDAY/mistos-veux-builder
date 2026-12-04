@@ -92,6 +92,7 @@ jobs:
                   "libsoc_helper_jni",
               ])
               bad_deps = ("libaudio_log_utils", "libbluetooth_audio_session_qti")
+              only64_deps = ("com.dsi.ant@1.0", "libidl", "libqmi_client_qmux", "libqmi_legacy", "libsoc_helper")
 
               lines = veux_bp.read_text().splitlines(keepends=True)
               out, buf, depth = [], [], 0
@@ -104,9 +105,10 @@ jobs:
                       block = "".join(buf)
                       m = re.search(r'name:\s*"([^"]+)"', block)
                       has_bad_dep = any(dep in block for dep in bad_deps)
+                      needs_64 = any(f'"{dep}"' in block for dep in only64_deps)
                       if m and (m.group(1) in common_names or has_bad_dep):
                           removed_names.add(m.group(1))
-                      elif m and (m.group(1) == "libbt-hidlclient" or ('compile_multilib: "both"' in block and '"com.dsi.ant@1.0"' in block)):
+                      elif m and needs_64:
                           if 'compile_multilib: "32"' in block:
                               removed_names.add(m.group(1))
                           else:
