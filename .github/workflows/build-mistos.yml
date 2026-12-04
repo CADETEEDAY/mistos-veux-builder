@@ -92,33 +92,53 @@ jobs:
                   "libsoc_helper_jni",
               ])
               bad_deps = ("libaudio_log_utils", "libbluetooth_audio_session_qti")
-              only64_deps = ("com.dsi.ant@1.0", "libidl", "libqmi_client_qmux", "libqmi_legacy", "libsoc_helper")
+              only64_set = {
+                  "com.dsi.ant@1.0",
+                  "libidl",
+                  "libqmi_client_qmux",
+                  "libqmi_legacy",
+                  "libsoc_helper",
+                  "android.hardware.bluetooth@1.0-impl-qti",
+              }
 
               lines = veux_bp.read_text().splitlines(keepends=True)
-              out, buf, depth = [], [], 0
-              removed_names = set()
-
+              blocks, buf, depth = [], [], 0
               for line in lines:
                   buf.append(line)
                   depth += line.count("{") - line.count("}")
                   if depth <= 0:
-                      block = "".join(buf)
-                      m = re.search(r'name:\s*"([^"]+)"', block)
-                      has_bad_dep = any(dep in block for dep in bad_deps)
-                      needs_64 = any(f'"{dep}"' in block for dep in only64_deps)
-                      if m and (m.group(1) in common_names or has_bad_dep):
-                          removed_names.add(m.group(1))
-                      elif m and needs_64:
-                          if 'compile_multilib: "32"' in block:
-                              removed_names.add(m.group(1))
-                          else:
-                              out.append(make_64bit_only(block))
-                      else:
-                          out.append(block)
+                      blocks.append("".join(buf))
                       buf, depth = [], 0
-
               if buf:
-                  out.append("".join(buf))
+                  blocks.append("".join(buf))
+
+              # Propaga transitivamente quais módulos precisam ser exclusivamente 64-bit
+              changed = True
+              while changed:
+                  changed = False
+                  for block in blocks:
+                      m = re.search(r'name:\s*"([^"]+)"', block)
+                      if not m:
+                          continue
+                      mod_name = m.group(1)
+                      if mod_name not in only64_set and any(f'"{dep}"' in block for dep in only64_set):
+                          only64_set.add(mod_name)
+                          changed = True
+
+              out = []
+              removed_names = set()
+              for block in blocks:
+                  m = re.search(r'name:\s*"([^"]+)"', block)
+                  has_bad_dep = any(dep in block for dep in bad_deps)
+                  if m and (m.group(1) in common_names or has_bad_dep):
+                      removed_names.add(m.group(1))
+                  elif m and m.group(1) in only64_set:
+                      if 'compile_multilib: "32"' in block:
+                          removed_names.add(m.group(1))
+                      else:
+                          out.append(make_64bit_only(block))
+                  else:
+                      out.append(block)
 
               text = "".join(out)
               for ns in ["vendor/xiaomi/sm6375-common", "device/xiaomi/sm6375-common"]:
@@ -149,7 +169,7 @@ jobs:
                   ]
                   mk.write_text("".join(filtered))
 
-              print(f"Módulos conflitantes removidos de vendor/xiaomi/veux: {len(removed_names)}")
+              print(f"Módulos removidos: {len(removed_names)} | Convertidos para 64-bit: {len(only64_set)}")
           EOF
 
       - name: Adaptar device tree para lineage_veux (MistOS)
