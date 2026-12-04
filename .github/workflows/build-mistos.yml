@@ -59,6 +59,27 @@ jobs:
           import re
           from pathlib import Path
 
+          def make_64bit_only(block):
+              block = block.replace('compile_multilib: "both"', 'compile_multilib: "64"')
+              m_arm = re.search(r'\bandroid_arm:\s*\{', block)
+              if m_arm:
+                  start = m_arm.start()
+                  i = m_arm.end() - 1
+                  d = 0
+                  while i < len(block):
+                      if block[i] == '{':
+                          d += 1
+                      elif block[i] == '}':
+                          d -= 1
+                          if d == 0:
+                              end = i + 1
+                              if end < len(block) and block[end] == ',':
+                                  end += 1
+                              block = block[:start] + block[end:]
+                              break
+                      i += 1
+              return block
+
           common_bp = Path("vendor/xiaomi/sm6375-common/Android.bp")
           veux_bp = Path("vendor/xiaomi/veux/Android.bp")
 
@@ -85,6 +106,11 @@ jobs:
                       has_bad_dep = any(dep in block for dep in bad_deps)
                       if m and (m.group(1) in common_names or has_bad_dep):
                           removed_names.add(m.group(1))
+                      elif m and (m.group(1) == "libbt-hidlclient" or ('compile_multilib: "both"' in block and '"com.dsi.ant@1.0"' in block)):
+                          if 'compile_multilib: "32"' in block:
+                              removed_names.add(m.group(1))
+                          else:
+                              out.append(make_64bit_only(block))
                       else:
                           out.append(block)
                       buf, depth = [], 0
