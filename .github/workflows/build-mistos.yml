@@ -25,7 +25,7 @@ jobs:
       CCACHE_EXEC: /usr/bin/ccache
       GIT_TERMINAL_PROMPT: 0
       GOGC: 20
-      GOMEMLIMIT: 9GiB
+      GOMEMLIMIT: 7GiB
       _JAVA_OPTIONS: "-Xmx4g"
 
     steps:
@@ -112,7 +112,6 @@ jobs:
               if buf:
                   blocks.append("".join(buf))
 
-              # Propaga transitivamente quais módulos precisam ser exclusivamente 64-bit
               changed = True
               while changed:
                   changed = False
@@ -206,7 +205,7 @@ jobs:
         run: |
           source build/envsetup.sh
           mistify veux ${{ inputs.build_type }}
-          m bacon -j2
+          m bacon -j1
 
       - name: Publicar ZIP no GitHub Releases
         working-directory: ${{ env.WORK_DIR }}
