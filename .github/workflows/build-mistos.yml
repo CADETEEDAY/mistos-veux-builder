@@ -24,8 +24,8 @@ jobs:
       USE_CCACHE: 1
       CCACHE_EXEC: /usr/bin/ccache
       GIT_TERMINAL_PROMPT: 0
-      GOGC: 20
-      GOMEMLIMIT: 7GiB
+      GOGC: 10
+      GOMEMLIMIT: 5GiB
       _JAVA_OPTIONS: "-Xmx4g"
 
     steps:
