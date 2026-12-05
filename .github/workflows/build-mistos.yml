@@ -43,10 +43,12 @@ jobs:
       - name: Clonar trees do Poco X4 Pro 5G (veux)
         working-directory: ${{ env.WORK_DIR }}
         run: |
-          rm -rf device/xiaomi/veux device/xiaomi/sm6375-common vendor/xiaomi/veux vendor/xiaomi/sm6375-common kernel/xiaomi/sm6375 hardware/xiaomi
+          rm -rf device/xiaomi/veux device/xiaomi/sm6375-common vendor/xiaomi/veux vendor/xiaomi/sm6375-common hardware/xiaomi
           git clone --depth=1 --single-branch https://github.com/CADETEEDAY/android_device_xiaomi_veux -b rr-17.0 device/xiaomi/veux
           git clone --depth=1 --single-branch https://github.com/xiaomi-sm6375-devs/android_device_xiaomi_sm6375-common -b lineage-23.2 device/xiaomi/sm6375-common
-          git clone --depth=1 --single-branch https://github.com/crdroidandroid/android_kernel_xiaomi_sm6375 -b 17.0 kernel/xiaomi/sm6375
+          if [ ! -f kernel/xiaomi/sm6375/Makefile ]; then
+            git clone --depth=1 --single-branch https://github.com/crdroidandroid/android_kernel_xiaomi_sm6375 -b 17.0 kernel/xiaomi/sm6375
+          fi
           git clone --depth=1 --single-branch https://github.com/crdroidandroid/proprietary_vendor_xiaomi_sm6375-common -b 17.0 vendor/xiaomi/sm6375-common
           git clone --depth=1 --single-branch https://github.com/lalsingh1985/proprietary_vendor_xiaomi_veux -b vic vendor/xiaomi/veux
           git clone --depth=1 --single-branch https://github.com/LineageOS/android_hardware_xiaomi -b lineage-23.2 hardware/xiaomi
