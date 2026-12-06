@@ -25,8 +25,10 @@ jobs:
       CCACHE_EXEC: /usr/bin/ccache
       GIT_TERMINAL_PROMPT: 0
       GOGC: 5
-      GOMEMLIMIT: 4GiB
-      _JAVA_OPTIONS: "-Xmx4g"
+      GOMEMLIMIT: 2500MiB
+      SOONG_INCREMENTAL_ANALYSIS: "false"
+      SISO_LIMITS: "local=1"
+      _JAVA_OPTIONS: "-Xmx3g"
 
     steps:
       - name: Preparar diretório e ccache
@@ -182,6 +184,7 @@ jobs:
             cp "$SRC_MK" lineage_veux.mk
           fi
           sed -i 's/^PRODUCT_NAME :=.*/PRODUCT_NAME := lineage_veux/' lineage_veux.mk
+          sed -i 's/WITH_GMS := true/WITH_GMS := false/g' lineage_veux.mk
           if [ -f ../../../vendor/lineage/config/common_full_phone.mk ]; then
             sed -i 's|vendor/[^/]*/config/common_full_phone.mk|vendor/lineage/config/common_full_phone.mk|g' lineage_veux.mk
           elif [ -f ../../../vendor/mist/config/common_full_phone.mk ]; then
@@ -205,6 +208,9 @@ jobs:
       - name: Compilar MistOS
         working-directory: ${{ env.WORK_DIR }}
         run: |
+          rm -rf out/soong/.bootstrap out/soong/siso* out/build-*.ninja
+          export WITH_GMS=false
+          export SOONG_INCREMENTAL_ANALYSIS=false
           source build/envsetup.sh
           mistify veux ${{ inputs.build_type }}
           m bacon -j1
